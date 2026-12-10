@@ -1,9 +1,9 @@
 Package: spectRum
-Title: What the Package Does (One Line, Title Case)
+Title: Spectrum Functions
 Version: 0.0.0.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+    person("Christopher", "Shaw", , "chris.shaw@spectrumecology.com.au", role = c("aut", "cre"))
+Description: This package contains helper functions used throughout scripts. This allows updates to the scripts to be easily disseminated to the scripts they support. The package contains formatting functions to ensure the consistency of products. 
 License: file LICENSE
 Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
