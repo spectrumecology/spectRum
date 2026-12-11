@@ -32,7 +32,10 @@
 load_files_by_pattern <- function(form, pattern, path = ".") {
   
   # Get a list of files in the specified directory
-  all_files <- base::list.files(path = path)
+  all_files <- base::list.files(path = path, recursive = TRUE)
+  
+  # Remove superseded folders
+  all_files <- all_files[!grepl("[/\\\\]SS[/\\\\]", all_files)]
   
   # Filter for form
   all_files <- all_files[
