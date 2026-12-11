@@ -2,6 +2,7 @@
 
 export(convert_coords)
 export(load_file)
+export(merge_other_columns)
 export(missing_cols_check)
 export(parse_mixed_dates)
 export(spectrum_ft_theme)
