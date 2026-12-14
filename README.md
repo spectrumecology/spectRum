@@ -7,21 +7,15 @@ This package contains helper functions used throughout the business, Spectrum Ec
 Run the following in the R console. It installs spectRum if it is missing, and updates it if a newer version is available.
 
 ```r
-install.packages("pak")
-library(pak)
-url <- "https://raw.githubusercontent.com/spectrumecology/spectRum/main/DESCRIPTION"
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 
-if (length(setdiff("spectRum", rownames(installed.packages())))) pak::pkg_install("spectrumecology/spectRum")
+url  <- "https://raw.githubusercontent.com/spectrumecology/spectRum/main/DESCRIPTION"
+desc <- read.dcf(url(url), fields = "Imports")[1, 1]
+deps <- trimws(sub("\\s*\\(.*\\)", "", strsplit(desc, ",")[[1]]))
+deps <- setdiff(deps, rownames(installed.packages()))
+if (length(deps)) install.packages(deps)
 
-latest <- package_version(read.dcf(url(url), fields = "Version")[1, 1])
-current <- tryCatch(packageVersion("spectRum"), error = function(e) NULL)
-
-if (is.null(current) || latest > current) {
-  message("Installing spectRum ", latest, "...")
-  pak::pkg_install("spectrumecology/spectRum")
-} else {
-  message("spectRum ", current, " is up to date.")
-}
+remotes::install_github("spectrumecology/spectRum", upgrade = "never")
 ```
 
 ## Contributing: adding a function and releasing an update
