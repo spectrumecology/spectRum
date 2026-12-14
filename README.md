@@ -5,6 +5,7 @@ This package contains helper functions used throughout the business, Spectrum Ec
 ## Install and update
 
 Run the following in the R console. It installs spectRum if it is missing, and updates it if a newer version is available.
+Add this code to the start of internal scripts when using the spectRum functions are available to all users.
 
 ```r
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
