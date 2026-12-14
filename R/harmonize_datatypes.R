@@ -28,6 +28,8 @@
 #' @param df2 A second data frame
 #'
 #' @return A list containing df1 and df2 with the each field 
+#' 
+#' @export
 
 harmonize_datatypes <- function(df1, df2) {
   # Get common column names
