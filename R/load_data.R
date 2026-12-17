@@ -18,6 +18,7 @@
 #' @seealso [readxl::read_excel()], [sf::st_read()]
 #'
 #' @importFrom tools file_ext
+#' @importFrom dplyr mutate across
 #'
 #' @export
 
@@ -50,7 +51,15 @@ load_file <- function(data_path, sheet = 1) {
         path = data_path,
         sheet = sheet,
         .name_repair = "unique"
-      )
+      ) |>
+        #remove embedded line breaks
+        #trim white space as well
+        dplyr::mutate(
+          dplyr::across(
+            where(is.character),
+            ~ gsub("[\r\n]+", " ", .x) |> trimws()
+          )
+        )
     },
     
     shp = {

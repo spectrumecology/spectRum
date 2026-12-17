@@ -17,6 +17,7 @@ export(spectrum_ft_theme)
 export(spectrum_gg_theme)
 importFrom(dplyr,
   "%>%",
+  across,
   bind_cols,
   bind_rows,
   filter,
