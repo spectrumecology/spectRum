@@ -36,8 +36,8 @@
 #'
 #' clean_slash_species(df, species)
 #'
-#' @importFrom dplyr pull filter mutate
-#' @importFrom stringr str_detect word str_remove
+#' @importFrom dplyr pull filter
+#' @importFrom stringr str_detect word str_remove str_squish str_trim
 #' @importFrom rlang enquo
 #'
 #' @export
