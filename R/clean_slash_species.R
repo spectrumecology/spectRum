@@ -84,19 +84,3 @@ clean_slash_species <- function(df, col) {
     dplyr::filter(is.na(!!col) | !(!!col %in% names_to_remove))
 }
 
-
-df <- data.frame(
-  species = c(
-    "Eucalyptus camaldulensis",
-    "Eucalyptus camaldulensis/victrix",
-    "Eucalyptus camaldulensis/Eucalyptus victrix",
-    "Eucalyptus rudis/victrix",
-    "Eucalyptus rudis/marginata",
-    "Eucalyptus victrix/rudis",
-    "Eucalyptus marginata",
-    "Melaleuca argentea",
-    "Acacia/Grevillea"
-  )
-)
-
-clean_slash_species(df, species)
