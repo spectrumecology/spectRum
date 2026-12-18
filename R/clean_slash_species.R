@@ -44,25 +44,41 @@
 
 clean_slash_species <- function(df, col) {
   col <- rlang::enquo(col)
-  names_all <- dplyr::pull(df, !!col)
+  x <- dplyr::pull(df, !!col)
   
-  is_slash <- !is.na(names_all) &
-    stringr::str_detect(names_all, "/") &
-    !stringr::str_detect(names_all, "\\d+/\\d+")
+  is_slash <- !is.na(x) &
+    stringr::str_detect(x, "/") &
+    !stringr::str_detect(x, "\\d+/\\d+")      # ignore dates
   
-  slash_names <- unique(names_all[is_slash])
+  slash_names <- unique(x[is_slash])
   
-  has_match <- function(x) {
-    genus <- stringr::word(x, 1)
-    rest  <- stringr::str_trim(stringr::str_remove(x, "^\\S+\\s+"))
+  # Expand a slash name into its full component names
+  expand <- function(nm) {
+    nm <- stringr::str_squish(nm)
+    
+    # Genus-level slash, e.g. "Acacia/Grevillea"
+    if (!stringr::str_detect(nm, "\\s")) {
+      return(stringr::str_trim(stringr::str_split(nm, "/")[[1]]))
+    }
+    
+    genus <- stringr::word(nm, 1)
+    rest  <- stringr::str_remove(nm, "^\\S+\\s+")
     parts <- stringr::str_trim(stringr::str_split(rest, "/")[[1]])
-    # drop a repeated genus, e.g. "Genus a/Genus b"
-    parts <- stringr::str_remove(parts, paste0("^", genus, "\\s+"))
+    parts <- stringr::str_remove(parts, paste0("^", genus, "\\s+"))  # "Genus a/Genus b"
     parts <- parts[parts != ""]
-    any(paste(genus, parts) %in% names_all)
+    paste(genus, parts)
   }
   
-  names_to_remove <- slash_names[vapply(slash_names, has_match, logical(1))]
+  expanded <- lapply(slash_names, expand)
+  
+  # Rule 1: a component already exists as its own name
+  has_standalone <- vapply(expanded, function(f) any(f %in% x), logical(1))
+  
+  # Rule 2: same set of species in a different order -> keep first only
+  key <- vapply(expanded, function(f) paste(sort(f), collapse = "|"), character(1))
+  is_reordered_dup <- duplicated(key)
+  
+  names_to_remove <- slash_names[has_standalone | is_reordered_dup]
   
   df |>
     dplyr::filter(is.na(!!col) | !(!!col %in% names_to_remove))
