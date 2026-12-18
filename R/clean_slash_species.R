@@ -21,11 +21,16 @@
 #'
 #' @examples
 #' df <- data.frame(
-#'   species = c(
-#'     "Eucalyptus camaldulensis",
-#'     "Eucalyptus camaldulensis/victrix",
-#'     "Melaleuca argentea",
-#'     "Acacia/Grevillea"
+#'     species = c(
+#'  "Eucalyptus camaldulensis",
+#'  "Eucalyptus camaldulensis/victrix",
+#'  "Eucalyptus camaldulensis/Eucalyptus victrix",
+#'  "Eucalyptus rudis/victrix",
+#'  "Eucalyptus rudis/marginata",
+#'  "Eucalyptus victrix/rudis",
+#'  "Eucalyptus marginata",
+#'  "Melaleuca argentea",
+#'  "Acacia/Grevillea"
 #'   )
 #' )
 #'
@@ -38,48 +43,44 @@
 #' @export
 
 clean_slash_species <- function(df, col) {
-  
-  # Capture column name
   col <- rlang::enquo(col)
+  names_all <- dplyr::pull(df, !!col)
   
-  species_vec <- dplyr::pull(df, !!col)
+  is_slash <- !is.na(names_all) &
+    stringr::str_detect(names_all, "/") &
+    !stringr::str_detect(names_all, "\\d+/\\d+")
   
-  # Step 1: Detect names with slashes
-  slash_df <- df |>
-    dplyr::filter(
-      stringr::str_detect(!!col, "/"),
-      !stringr::str_detect(!!col, "\\d+/\\d+")
-    ) |>
-    dplyr::mutate(
-      genus = stringr::word(!!col, 1),
-      species_part = stringr::str_remove(
-        !!col,
-        paste0("^", genus, " ")
-      ),
-      first_species = stringr::word(species_part, 1, sep = "/"),
-      second_species = stringr::word(species_part, 2, sep = "/"),
-      first_full = base::paste(
-        base::trimws(genus),
-        base::trimws(first_species)
-      ),
-      second_full = base::paste(
-        base::trimws(genus),
-        base::trimws(second_species)
-      )
-    )
+  slash_names <- unique(names_all[is_slash])
   
-  # Step 2: Find names to remove
-  names_to_remove <- slash_df |>
-    dplyr::filter(
-      first_full %in% species_vec |
-        second_full %in% species_vec
-    ) |>
-    dplyr::pull(!!col)
+  has_match <- function(x) {
+    genus <- stringr::word(x, 1)
+    rest  <- stringr::str_trim(stringr::str_remove(x, "^\\S+\\s+"))
+    parts <- stringr::str_trim(stringr::str_split(rest, "/")[[1]])
+    # drop a repeated genus, e.g. "Genus a/Genus b"
+    parts <- stringr::str_remove(parts, paste0("^", genus, "\\s+"))
+    parts <- parts[parts != ""]
+    any(paste(genus, parts) %in% names_all)
+  }
   
-  # Step 3: Return cleaned data
+  names_to_remove <- slash_names[vapply(slash_names, has_match, logical(1))]
+  
   df |>
-    dplyr::filter(
-      !(!!col %in% names_to_remove)
-    )
-  
+    dplyr::filter(is.na(!!col) | !(!!col %in% names_to_remove))
 }
+
+
+df <- data.frame(
+  species = c(
+    "Eucalyptus camaldulensis",
+    "Eucalyptus camaldulensis/victrix",
+    "Eucalyptus camaldulensis/Eucalyptus victrix",
+    "Eucalyptus rudis/victrix",
+    "Eucalyptus rudis/marginata",
+    "Eucalyptus victrix/rudis",
+    "Eucalyptus marginata",
+    "Melaleuca argentea",
+    "Acacia/Grevillea"
+  )
+)
+
+clean_slash_species(df, species)
