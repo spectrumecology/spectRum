@@ -32,11 +32,16 @@ frame.
 }
 \examples{
 df <- data.frame(
-  species = c(
-    "Eucalyptus camaldulensis",
-    "Eucalyptus camaldulensis/victrix",
-    "Melaleuca argentea",
-    "Acacia/Grevillea"
+    species = c(
+ "Eucalyptus camaldulensis",
+ "Eucalyptus camaldulensis/victrix",
+ "Eucalyptus camaldulensis/Eucalyptus victrix",
+ "Eucalyptus rudis/victrix",
+ "Eucalyptus rudis/marginata",
+ "Eucalyptus victrix/rudis",
+ "Eucalyptus marginata",
+ "Melaleuca argentea",
+ "Acacia/Grevillea"
   )
 )
 

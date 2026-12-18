@@ -63,6 +63,8 @@ importFrom(sp,dd2dms)
 importFrom(stringr,
   str_detect,
   str_remove,
+  str_squish,
+  str_trim,
   word
 )
 importFrom(systemfonts,
