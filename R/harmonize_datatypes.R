@@ -44,8 +44,9 @@ harmonize_datatypes <- function(df1, df2) {
     type1 <- class(df1[[col]])[1]  # Get primary class
     type2 <- class(df2[[col]])[1]  # Get primary class
     
-    type1_nas <- all(is.na(df1[[col]])[1])
-    type2_nas <- all(is.na(df1[[col]])[2])
+    #check to see if the column contains all nas
+    type1_nas <- all(is.na(df1[[col]]))
+    type2_nas <- all(is.na(df2[[col]]))
     
     # If types don't match, convert df2's column to match df1's type
     if (type1 != type2 && !type1_nas) {
