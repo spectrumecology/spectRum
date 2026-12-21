@@ -67,7 +67,7 @@ harmonize_datatypes <- function(df1, df2) {
     type2_nas <- all(is.na(df2[[col]]))
     
     # If types don't match, convert df2's column to match df1's type
-    if (!type1_nas || (type1_nas & type2_nas)) {
+    if (!type1_nas ||  type2_nas) {
       # df1 has real data: make df2 match df1
       message(sprintf("Converting df2 column '%s' from %s to %s", col, type2, type1))
       df2_harmonized[[col]] <- convert_to_type(df2[[col]], type1, df1[[col]])
