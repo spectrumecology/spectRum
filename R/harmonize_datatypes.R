@@ -32,6 +32,23 @@
 #' @export
 
 harmonize_datatypes <- function(df1, df2) {
+  
+  convert_to_type <- function(x, type, template = NULL) {
+    switch(type,
+           character = as.character(x),
+           numeric   = as.numeric(x),
+           double    = as.numeric(x),
+           integer   = as.integer(x),
+           logical   = as.logical(x),
+           factor    = factor(x, levels = if (!is.null(template)) levels(template) else NULL),
+           Date      = as.Date(x),
+           {
+             warning(sprintf("Conversion for type '%s' not implemented.", type))
+             x
+           }
+    )
+  }
+  
   # Get common column names
   common_cols <- intersect(names(df1), names(df2))
   
@@ -43,53 +60,25 @@ harmonize_datatypes <- function(df1, df2) {
   for (col in common_cols) {
     type1 <- class(df1[[col]])[1]  # Get primary class
     type2 <- class(df2[[col]])[1]  # Get primary class
+    if (type1 == type2) next
     
     #check to see if the column contains all nas
     type1_nas <- all(is.na(df1[[col]]))
     type2_nas <- all(is.na(df2[[col]]))
     
     # If types don't match, convert df2's column to match df1's type
-    if (type1 != type2 && !type1_nas) {
-      message(sprintf("Converting column '%s' from %s to %s", col, type2, type1))
-      
-      # Apply the appropriate conversion based on df1's data type
-      if (type1 == "character") {
-        df2_harmonized[[col]] <- as.character(df2[[col]])
-      } else if (type1 == "numeric" || type1 == "double") {
-        df2_harmonized[[col]] <- as.numeric(df2[[col]])
-      } else if (type1 == "integer") {
-        df2_harmonized[[col]] <- as.integer(df2[[col]])
-      } else if (type1 == "logical") {
-        df2_harmonized[[col]] <- as.logical(df2[[col]])
-      } else if (type1 == "factor") {
-        df2_harmonized[[col]] <- factor(df2[[col]], levels = levels(df1[[col]]))
-      } else if (type1 == "Date") {
-        df2_harmonized[[col]] <- as.Date(df2[[col]])
-      } else {
-        warning(sprintf("Conversion for type '%s' not implemented. Column '%s' not converted.", type1, col))
-      }
-    } else if (type1 != type2 && (type1_nas & !type2_nas)) {
-      
-      #apply the class to df1 otherwise it will turn df2 to logical and delete the data
-      
-      if (type2 == "character") {
-        df1_harmonized[[col]] <- as.character(df1[[col]])
-      } else if (type2 == "numeric" || type2 == "double") {
-        df1_harmonized[[col]] <- as.numeric(df1[[col]])
-      } else if (type2 == "integer") {
-        df1_harmonized[[col]] <- as.integer(df1[[col]])
-      } else if (type2 == "logical") {
-        df1_harmonized[[col]] <- as.logical(df1[[col]])
-      } else if (type2 == "factor") {
-        df1_harmonized[[col]] <- factor(df1[[col]], levels = levels(df2[[col]]))
-      } else if (type2 == "Date") {
-        df1_harmonized[[col]] <- as.Date(df1[[col]])
-      } else {
-        warning(sprintf("Conversion for type '%s' not implemented. Column '%s' not converted.", type2, col))
-      }
-      
-    } 
-  }
+    if (!type1_nas) {
+      # df1 has real data: make df2 match df1
+      message(sprintf("Converting df2 column '%s' from %s to %s", col, type2, type1))
+      df2_harmonized[[col]] <- convert_to_type(df2[[col]], type1, df1[[col]])
+    } else if (!type2_nas) {
+      # df1 is all NA, df2 has data: make df1 match df2
+      message(sprintf("Converting df1 column '%s' from %s to %s", col, type1, type2))
+      df1_harmonized[[col]] <- convert_to_type(df1[[col]], type2, df2[[col]])
+    }
+    # if both are all NA, the type doesn't matter, so leave as is
+  } 
+  
   
   list(
     df1 = df1_harmonized,
